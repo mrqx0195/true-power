@@ -48,11 +48,9 @@ public class TruePowerMod {
     }
     
     public static void onEntityAttributeModification(EntityAttributeModificationEvent event) {
-        event.getTypes().forEach(type -> {
-            if (type.getBaseClass().isAssignableFrom(LivingEntity.class)) {
-                event.add(type, TruePowerAttributeRegistry.STUN_RESISTANCE);
-            }
-        });
+        event.getTypes().stream()
+            .filter(type -> type.getBaseClass().isAssignableFrom(LivingEntity.class))
+            .forEach(type -> event.add(type, TruePowerAttributeRegistry.STUN_RESISTANCE));
     }
     
     @EventBusSubscriber

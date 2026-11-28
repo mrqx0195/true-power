@@ -65,16 +65,12 @@ public class TruePowerAttackManager {
                             0.625F + 0.1f * this.random.nextFloat());
                         ((ServerLevel) this.level()).sendParticles(ParticleTypes.ENCHANTED_HIT, this.getX(),
                             this.getY(), this.getZ(), 16, 0.7, 0.7, 0.7, 0.02);
-                        this.getAlreadyHits().forEach(entity -> {
-                            
-                            if (entity.isAlive()) {
-                                float yRot = this.getOwner() != null ? this.getOwner().getYRot() : 0;
-                                entity.addDeltaMovement(new Vec3(
-                                    Math.sin(yRot * (float) Math.PI / 180.0F) * 0.5,
-                                    0.05D,
-                                    -Math.cos(yRot * (float) Math.PI / 180.0F) * 0.5));
-                                
-                            }
+                        this.getAlreadyHits().stream().filter(Entity::isAlive).forEach(entity -> {
+                            float yRot = this.getOwner() != null ? this.getOwner().getYRot() : 0;
+                            entity.addDeltaMovement(new Vec3(
+                                Math.sin(yRot * (float) Math.PI / 180.0F) * 0.5,
+                                0.05D,
+                                -Math.cos(yRot * (float) Math.PI / 180.0F) * 0.5));
                         });
                         this.remove(RemovalReason.DISCARDED);
                     }

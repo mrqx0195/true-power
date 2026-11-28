@@ -16,6 +16,8 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+import java.util.List;
+
 @Mixin(AdvancementHelper.class)
 public class MixinAdvancementHelper {
     @Inject(method = "grantCriterion(Lnet/minecraft/server/level/ServerPlayer;Lnet/minecraft/resources/ResourceLocation;)V", at = @At("HEAD"), remap = false)
@@ -23,9 +25,7 @@ public class MixinAdvancementHelper {
         BladeStateAccess.of(player.getMainHandItem()).ifPresent(state -> {
             ITruePowerData data = ITruePowerData.get(player);
             ResourceLocation noneId = ComboStateRegistry.NONE.getId();
-            if (resourcelocation.equals(SlayerStyleArts.ADVANCEMENT_TRICK_DODGE)
-                || resourcelocation.equals(SlayerStyleArts.ADVANCEMENT_TRICK_DOWN)
-                || resourcelocation.equals(SlayerStyleArts.ADVANCEMENT_AIR_TRICK)) {
+            if (List.of(SlayerStyleArts.ADVANCEMENT_TRICK_DODGE, SlayerStyleArts.ADVANCEMENT_TRICK_DOWN, SlayerStyleArts.ADVANCEMENT_AIR_TRICK).contains(resourcelocation)) {
                 player.getPersistentData().putInt(SlayerStyleArts.AVOID_TRICKUP_PATH, 2);
                 ComboSyncMessage comboSyncMessage = new ComboSyncMessage(
                     noneId,
@@ -36,9 +36,7 @@ public class MixinAdvancementHelper {
                     true
                 );
                 PacketDistributor.sendToPlayer(player, comboSyncMessage);
-            } else if (resourcelocation.equals(SlayerStyleArts.ADVANCEMENT_TRICK_UP)
-                || resourcelocation.equals(EnemyStep.ADVANCEMENT_ENEMY_STEP)
-                || resourcelocation.equals(KickJump.ADVANCEMENT_KICK_JUMP)) {
+            } else if (List.of(SlayerStyleArts.ADVANCEMENT_TRICK_UP, EnemyStep.ADVANCEMENT_ENEMY_STEP, KickJump.ADVANCEMENT_KICK_JUMP).contains(resourcelocation)) {
                 ComboSyncMessage comboSyncMessage = new ComboSyncMessage(
                     noneId,
                     state.getLastActionTime(),

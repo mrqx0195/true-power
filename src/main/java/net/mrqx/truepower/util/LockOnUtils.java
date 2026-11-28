@@ -116,12 +116,7 @@ public class LockOnUtils {
             new Vec3(bb.maxX, bb.maxY, bb.minZ),
             new Vec3(bb.maxX, bb.maxY, bb.maxZ)
         };
-        for (Vec3 corner : corners) {
-            if (corner.subtract(cameraPos).normalize().dot(lookVec) <= 0.25) {
-                return false;
-            }
-        }
-        return true;
+        return Arrays.stream(corners).noneMatch(corner -> corner.subtract(cameraPos).normalize().dot(lookVec) <= 0.25);
     }
     
     public static boolean isOccluded(Level level, Vec3 cameraPos, AABB bb) {
@@ -132,12 +127,7 @@ public class LockOnUtils {
             new Vec3(bb.minX + bb.getXsize() * 0.5, bb.minY + bb.getYsize() * 0.5, bb.minZ),
             new Vec3(bb.minX + bb.getXsize() * 0.5, bb.minY + bb.getYsize() * 0.5, bb.maxZ)
         };
-        for (Vec3 target : targets) {
-            if (!rayBlocked(level, cameraPos, target)) {
-                return false;
-            }
-        }
-        return true;
+        return Arrays.stream(targets).allMatch(target -> rayBlocked(level, cameraPos, target));
     }
     
     public static boolean rayBlocked(BlockGetter level, Vec3 from, Vec3 to) {

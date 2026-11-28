@@ -13,9 +13,7 @@ import net.mrqx.truepower.compat.TruePowerCompatManager;
 import net.mrqx.truepower.mixin.AccessorReloadableResourceManager;
 import net.neoforged.fml.loading.LoadingModList;
 import net.neoforged.neoforge.resource.ResourcePackLoader;
-import net.neoforged.neoforgespi.language.IModFileInfo;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
@@ -24,13 +22,11 @@ import java.util.stream.Collectors;
 
 public final class CustomEarlyResourceLoader {
     public static void load(List<PreparableReloadListener> listeners) {
-        List<PackResources> packs = new ArrayList<>();
+        List<PackResources> packs;
         LoadingModList loadingModList = LoadingModList.get();
-        for (IModFileInfo modFileInfo : loadingModList.getModFiles()) {
-            packs.add(ResourcePackLoader.createPackForMod(modFileInfo)
-                .openPrimary(new PackLocationInfo("mod/" + modFileInfo.getMods().getFirst().getModId(),
-                    Component.empty(), PackSource.BUILT_IN, Optional.empty())));
-        }
+        packs = loadingModList.getModFiles().stream().map(modFileInfo -> ResourcePackLoader.createPackForMod(modFileInfo)
+            .openPrimary(new PackLocationInfo("mod/" + modFileInfo.getMods().getFirst().getModId(),
+                Component.empty(), PackSource.BUILT_IN, Optional.empty()))).collect(Collectors.toList());
         if (packs.isEmpty()) {
             return;
         }

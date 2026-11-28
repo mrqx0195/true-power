@@ -25,9 +25,8 @@ public abstract class MixinLivingEntity extends Entity {
     
     @Inject(method = "isPushable()Z", at = @At("HEAD"), cancellable = true)
     private void injectIsPushable(CallbackInfoReturnable<Boolean> cir) {
-        ItemStack itemStack = this.getMainHandItem();
-        BladeStateAccess.of(itemStack).ifPresent(state -> {
-            if (!itemStack.isEmpty() && TruePowerComboHelper.getCollideAction(this, state).equals(CollideAction.IGNORE)) {
+        BladeStateAccess.of(this.getMainHandItem()).ifPresent(state -> {
+            if (TruePowerComboHelper.getCollideAction(this, state).equals(CollideAction.IGNORE)) {
                 cir.setReturnValue(false);
             }
         });

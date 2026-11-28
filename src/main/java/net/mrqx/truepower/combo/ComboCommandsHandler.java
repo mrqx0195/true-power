@@ -26,7 +26,6 @@ import net.mrqx.truepower.util.TruePowerInputTimeLines;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.EnumSet;
-import java.util.LinkedList;
 import java.util.Map;
 
 public final class ComboCommandsHandler {
@@ -40,14 +39,13 @@ public final class ComboCommandsHandler {
             || (TruePowerCommonConfig.BLADE_ARTS_NEED_SHIFT.get() && !commands.contains(InputCommand.SNEAK))) {
             return null;
         }
-        ResourceLocation id = null;
+        ResourceLocation id;
         InputStream inputStream = InputStream.getOrCreateInputStream(livingEntity);
-        for (Map.Entry<LinkedList<InputStream.TimeLineKeyInput>, ResourceLocation> entry : TruePowerInputTimeLines.INPUTS.entrySet()) {
-            if (inputStream.checkTimeLineInput(entry.getKey())) {
-                id = entry.getValue();
-                break;
-            }
-        }
+        id = TruePowerInputTimeLines.INPUTS.entrySet().stream()
+            .filter(entry -> inputStream.checkTimeLineInput(entry.getKey()))
+            .findFirst()
+            .map(Map.Entry::getValue)
+            .orElse(null);
         if (id != null) {
             JustSlashArtManager.resetJustCount(livingEntity);
         } else if (inputStream.checkInputWithTimeLineKeyInput(SUPER_SLASH_ARTS_SPRINT_INPUT_KEY)) {

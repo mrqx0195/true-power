@@ -13,9 +13,12 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.phys.Vec3;
+import net.mrqx.sbr_core.utils.InputStream;
 import net.mrqx.truepower.attachment.ITruePowerData;
 import net.mrqx.truepower.config.TruePowerCommonConfig;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.List;
 
 public class TruePowerComboHelper {
     public static final ComboState.TimeLineTickAction UPPER_SLASH = ComboState.TimeLineTickAction.getBuilder()
@@ -51,23 +54,23 @@ public class TruePowerComboHelper {
         }
     }
     
-    public static CollideAction getCollideAction(Entity entity, ISlashBladeState state) {
+    public static CollideAction getCollideAction(Entity entity, @Nullable ISlashBladeState state) {
         return getCollideAction(entity, state, null);
     }
     
-    public static CollideAction getCollideAction(Entity entity, ISlashBladeState state, @Nullable Entity target) {
+    public static CollideAction getCollideAction(Entity entity, @Nullable ISlashBladeState state, @Nullable Entity target) {
         if (!entity.onGround()) {
             return CollideAction.IGNORE;
         }
         if (target != null && !target.onGround()) {
             return CollideAction.IGNORE;
         }
-        if (entity instanceof LivingEntity living) {
+        if (state != null && entity instanceof LivingEntity living) {
             ITruePowerData data = ITruePowerData.get(living);
-            var intervals = data.getCollideIntervals();
+            List<ITruePowerData.CollideInterval> intervals = data.getCollideIntervals();
             if (intervals != null) {
                 long comboTime = state.getLastActionTime();
-                for (var interval : intervals) {
+                for (ITruePowerData.CollideInterval interval : intervals) {
                     if (comboTime >= interval.start() && comboTime <= interval.end()) {
                         return interval.action();
                     }
@@ -120,5 +123,29 @@ public class TruePowerComboHelper {
     @Nullable
     public static Entity getTarget(Entity entity, ISlashBladeState state) {
         return state.getTargetEntity(entity.level());
+    }
+    
+    public static boolean checkPressAndHold(LivingEntity entity) {
+        return checkPressAndHold(entity, entity.getMainHandItem());
+    }
+    
+    public static boolean checkPressAndHold(Entity entity, ItemStack stack) {
+        if (!stack.isEmpty()) {
+            ISlashBladeState state = BladeStateAccess.of(stack).orElse(null);
+            if (state != null) {
+                return checkPressAndHold(entity, state);
+            }
+        }
+        return false;
+    }
+    
+    public static boolean checkPressAndHold(Entity entity, ISlashBladeState state) {
+        InputStream inputStream = InputStream.getOrCreateInputStream(entity);
+        return !checkPressAndHoldInput(entity, state, inputStream, InputCommand.L_DOWN)
+            && !checkPressAndHoldInput(entity, state, inputStream, InputCommand.R_DOWN);
+    }
+    
+    public static boolean checkPressAndHoldInput(Entity entity, ISlashBladeState state, InputStream inputStream, InputCommand command) {
+        return inputStream.checkInputWithRangedTime(command, null, entity.level().getGameTime() - state.getLastActionTime() - 1, 1);
     }
 }

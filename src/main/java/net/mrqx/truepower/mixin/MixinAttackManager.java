@@ -24,11 +24,7 @@ public abstract class MixinAttackManager {
         BladeStateAccess.of(entity.getMainHandItem()).ifPresent(state -> {
             List<EntityBlastSummonedSword> preBlastSwordList = EntityBlastSummonedSword.getPreBlastSwordList(entity);
             List<EntityBlastSummonedSword> preBlastSwordList1 = new ArrayList<>(preBlastSwordList);
-            preBlastSwordList1.forEach(e -> {
-                if (e.isAlive() && e.getId() >= 0) {
-                    e.burst();
-                }
-            });
+            preBlastSwordList1.stream().filter(e -> e.isAlive() && e.getId() >= 0).forEach(EntityBlastSummonedSword::burst);
             preBlastSwordList.clear();
             if (!entity.level().isClientSide()) {
                 entity.getData(CapabilityConcentrationRank.RANK_POINT).addRankPoint(entity, RankManager.getPreAddRank(entity));

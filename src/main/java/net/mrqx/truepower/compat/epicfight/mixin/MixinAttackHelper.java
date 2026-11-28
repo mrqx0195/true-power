@@ -14,7 +14,7 @@ import yesman.epicfight.world.damagesource.EpicFightDamageSource;
 
 @Mixin(AttackHelper.class)
 public abstract class MixinAttackHelper {
-    @WrapOperation(method = "attack(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/entity/Entity;F)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;hurt(Lnet/minecraft/world/damagesource/DamageSource;F)Z"), remap = false)
+    @WrapOperation(method = "attack(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/entity/Entity;FLnet/minecraft/world/damagesource/DamageSource;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;hurt(Lnet/minecraft/world/damagesource/DamageSource;F)Z"), remap = false)
     private static boolean onHurt(Entity instance, DamageSource source, float amount, Operation<Boolean> original, @Local(argsOnly = true) LivingEntity attacker) {
         DamageSource damageSource = source;
         if (!(source instanceof EpicFightDamageSource)) {

@@ -34,11 +34,10 @@ public final class ClientHandler {
             List<ITruePowerData.BoolInterval> intervals = data.getLockOnIntervals();
             if (intervals != null && !intervals.isEmpty()) {
                 long elapsed = state.getElapsedTime(livingEntity);
-                for (ITruePowerData.BoolInterval interval : intervals) {
-                    if (elapsed >= interval.start() && elapsed <= interval.end()) {
-                        return interval.value();
-                    }
-                }
+                return intervals.stream().filter(interval -> elapsed >= interval.start() && elapsed <= interval.end())
+                    .findFirst()
+                    .map(ITruePowerData.BoolInterval::value)
+                    .orElse(true);
             }
         }
         return true;

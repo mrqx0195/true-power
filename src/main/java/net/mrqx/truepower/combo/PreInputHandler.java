@@ -20,7 +20,6 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.common.NeoForge;
 
 import java.util.EnumSet;
-import java.util.LinkedList;
 import java.util.Map;
 
 @EventBusSubscriber
@@ -41,15 +40,17 @@ public final class PreInputHandler {
         InputStream inputStream = InputStream.getOrCreateInputStream(livingEntity);
         EnumSet<InputCommand> commands = entity.getData(CapabilityInputState.INPUT_STATE.get()).getCommands(livingEntity);
         if (!TruePowerCommonConfig.BLADE_ARTS_NEED_SHIFT.get() || commands.contains(InputCommand.SNEAK)) {
-            for (Map.Entry<LinkedList<InputStream.TimeLineKeyInput>, ResourceLocation> entry : TruePowerInputTimeLines.PRE_INPUTS.entrySet()) {
-                if (inputStream.checkTimeLineInput(entry.getKey())) {
-                    id = entry.getValue();
-                    break;
-                }
-            }
+            id = TruePowerInputTimeLines.PRE_INPUTS.entrySet().stream()
+                .filter(entry -> inputStream.checkTimeLineInput(entry.getKey()))
+                .findFirst()
+                .map(Map.Entry::getValue)
+                .orElse(null);
         }
         PreInputEvent preInputEvent = new PreInputEvent(event.getBlade(), state, level, livingEntity, inputStream, id, currentLoc);
         NeoForge.EVENT_BUS.post(preInputEvent);
+        if (preInputEvent.isCanceled()) {
+            return;
+        }
         id = preInputEvent.getPreInputComboStateId();
         if (id != null) {
             ComboState current = ComboStateRegistry.REGISTRY.get(currentLoc.getValue());
